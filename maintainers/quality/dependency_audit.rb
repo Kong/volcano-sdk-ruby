@@ -21,16 +21,19 @@ module Quality
 
     def verify!
       head = @scanner.call(@root)
+      compare(head) unless head.empty?
+      @output.puts "No dependency audit findings absent from #{@base}"
+    end
+
+    private
+
+    def compare(head)
       known = base_advisories
       existing, introduced = head.partition { |result| pre_existing?(result, known) }
       existing.each { |result| annotate('warning', existing_message(result)) }
       introduced.each { |result| annotate('error', introduced_message(result)) }
       raise "Dependency audit found #{introduced.length} finding(s) absent from #{@base}" unless introduced.empty?
-
-      @output.puts "No dependency audit findings absent from #{@base}"
     end
-
-    private
 
     def scan(directory)
       @database ||= Bundler::Audit::Database.new

@@ -98,6 +98,18 @@ RSpec.describe Quality::DependencyAudit do
     expect(output.string).to eq("No dependency audit findings absent from HEAD\n")
   end
 
+  it 'skips the base when the head is clean' do
+    scanned = []
+    recording = lambda do |directory|
+      scanned << directory
+      scanner.call(directory)
+    end
+
+    expect { verify(base: 'missing-ref', scan: recording) }.not_to raise_error
+    expect(scanned).to eq([root])
+    expect(output.string).to eq("No dependency audit findings absent from missing-ref\n")
+  end
+
   context 'with the native scanner and a local advisory database' do
     let(:database) { File.join(root, 'advisories') }
 

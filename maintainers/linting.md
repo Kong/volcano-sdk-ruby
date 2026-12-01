@@ -78,6 +78,13 @@ empty task actions. CI also requires the coverage report from the test task.
 ruby-advisory-db. A newly published advisory for an unchanged gem would then
 fail every pull request and remove unrelated changes from the merge queue.
 bundler-audit has no base-comparison mode; its `ignore` list is static.
+GitHub's [`actions/dependency-review-action`](https://github.com/actions/dependency-review-action)
+compares base and head, but by default fails only on `runtime` scope, while this
+audit covers development gems, and its `allow-ghsas` skips an advisory at every
+version. It reads GitHub's advisory database through the dependency graph rather
+than the ruby-advisory-db used on `main` and in releases, so results could
+disagree; it also needs explicit refs for `merge_group`, does not run locally,
+and does not check insecure gem sources.
 
 CI sets `AUDIT_BASE` to the pull request or merge group base commit. The task
 then updates the database once and runs `Quality::DependencyAudit`, which scans

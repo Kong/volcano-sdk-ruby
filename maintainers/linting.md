@@ -72,6 +72,25 @@ Rake executes the configured prerequisites but cannot tell when a mandatory
 check was deleted. The regression spec requires all eight checks and rejects
 empty task actions. CI also requires the coverage report from the test task.
 
+## Dependency audit
+
+`quality:audit` runs `bundle-audit check --update` against the live
+ruby-advisory-db. A newly published advisory for an unchanged gem would then
+fail every pull request and remove unrelated changes from the merge queue.
+bundler-audit has no base-comparison mode; its `ignore` list is static.
+
+CI sets `AUDIT_BASE` to the pull request or merge group base commit. The task
+then updates the database once and runs `Quality::DependencyAudit`, which scans
+the head lockfile and the base `Gemfile.lock` from `git show` with bundler-audit's
+native `Scanner`. Only head advisories absent from the base fail, matched by gem
+name and any advisory identifier, not version. Pre-existing advisories print
+GitHub warnings. Insecure gem sources always fail. If the base cannot be read
+or scanned, the task reports an error and fails on every head finding.
+
+Without `AUDIT_BASE`, including local runs, pushes to `main`, and releases, the
+task runs the unchanged full audit. Scheduled full audits with alerts are tracked
+in [VOL-2028](https://konghq.atlassian.net/browse/VOL-2028).
+
 ## Dynamic method declarations
 
 Steep checks `@dynamic` names against RBS but does not reject declarations that

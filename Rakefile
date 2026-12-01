@@ -3,6 +3,7 @@
 require 'bundler/gem_tasks'
 require 'securerandom'
 require 'tmpdir'
+require_relative 'maintainers/quality/dependency_audit'
 require_relative 'maintainers/quality/native_gate'
 
 desc 'Run the same SDK checks locally and in CI'
@@ -11,7 +12,12 @@ task quality: %w[quality:audit quality:generated quality:lint quality:types qual
 
 desc 'Audit locked dependencies with current security advisories'
 task 'quality:audit' do
-  ruby Gem.bin_path('bundler-audit', 'bundle-audit'), 'check', '--update'
+  audit = Gem.bin_path('bundler-audit', 'bundle-audit')
+  base = ENV.fetch('AUDIT_BASE', '')
+  next ruby(audit, 'check', '--update') if base.empty?
+
+  ruby audit, 'update'
+  Quality::DependencyAudit.new(root: __dir__, base: base).verify!
 end
 
 desc 'Verify the generated OpenAPI client'

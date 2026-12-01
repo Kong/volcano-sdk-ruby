@@ -34,6 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v6
         with:
@@ -54,6 +55,8 @@ jobs:
           bundler-cache: true
       - run: npm ci
       - name: Run SDK quality checks
+        env:
+          AUDIT_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: bundle exec rake quality
       - name: Preserve required coverage reports
         if: ${{ always() }}

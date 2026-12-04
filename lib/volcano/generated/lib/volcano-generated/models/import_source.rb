@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -15,13 +15,19 @@ require 'time'
 
 module Volcano::Generated
   class ImportSource < ApiModelBase
+    # Provider identifier. For `github`, the repository's stable numeric GitHub ID.
     attr_accessor :id
 
+    # For `github`, the repository's `owner/name`.
     attr_accessor :name
 
+    # For `github`, the login of the account that owns the repository.
     attr_accessor :account_id
 
+    # For `github`, empty in the source list and `nextjs` in a preflight report when the commit holds a supported frontend.
     attr_accessor :framework
+
+    attr_accessor :repository
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
@@ -29,7 +35,8 @@ module Volcano::Generated
         :'id' => :'id',
         :'name' => :'name',
         :'account_id' => :'account_id',
-        :'framework' => :'framework'
+        :'framework' => :'framework',
+        :'repository' => :'repository'
       }
     end
 
@@ -49,7 +56,8 @@ module Volcano::Generated
         :'id' => :'String',
         :'name' => :'String',
         :'account_id' => :'String',
-        :'framework' => :'String'
+        :'framework' => :'String',
+        :'repository' => :'ImportSourceRepository'
       }
     end
 
@@ -97,6 +105,10 @@ module Volcano::Generated
         self.framework = attributes[:'framework']
       else
         self.framework = nil
+      end
+
+      if attributes.key?(:'repository')
+        self.repository = attributes[:'repository']
       end
     end
 
@@ -183,7 +195,8 @@ module Volcano::Generated
           id == o.id &&
           name == o.name &&
           account_id == o.account_id &&
-          framework == o.framework
+          framework == o.framework &&
+          repository == o.repository
     end
 
     # @see the `==` method
@@ -195,7 +208,7 @@ module Volcano::Generated
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, name, account_id, framework].hash
+      [id, name, account_id, framework, repository].hash
     end
 
     # Builds the object from hash

@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -23,9 +23,25 @@ module Volcano::Generated
 
     attr_accessor :target
 
+    # Required by `vercel`, which reads production variable values. `github` reads none and does not need it.
     attr_accessor :confirm_environment_variable_read
 
     attr_accessor :preflight_fingerprint
+
+    # `github` only. The branch to deploy, which becomes the project's production branch. Omit it to use the repository's default branch.
+    attr_accessor :branch
+
+    # `github` only. The repository directory, relative to its root, that holds the project, as in a monorepo. Omit it or send an empty string for the repository root. It becomes the project's root directory. A deployment receives only this directory.
+    attr_accessor :root_directory
+
+    # `github` only. The directory of the Next.js app, relative to `root_directory`, when the root directory holds a workspace that installs the app, as in a pnpm, npm or Yarn monorepo. Omit it or send an empty string for the app at the root directory. It becomes the project's frontend app root. A repository whose `.volcano/source-layout.json` names its frontends takes none, and sending one is refused with `import_source_invalid`.
+    attr_accessor :app_root
+
+    # `github` only. Turns on applying `volcano/migrations` for later pushes. The first deployment never applies migrations, because a new project has no database yet; preflight reports the files it found. Turning it on while database migrations are unavailable is refused with `feature_unavailable`.
+    attr_accessor :deploy_migrations
+
+    # `github` only. Project variables to store before the first deployment. Nothing is read from the repository's env files. A name must start with a letter or underscore and hold only letters, digits and underscores, must not be reserved, and must not repeat another entry's; otherwise the start is refused with 400 `import_variable_name_invalid`. The whole request body is limited to 1 MiB; a larger one is refused with 413.
+    attr_accessor :variables
 
     class EnumAttributeValidator
       attr_reader :datatype
@@ -57,7 +73,12 @@ module Volcano::Generated
         :'project_name' => :'project_name',
         :'target' => :'target',
         :'confirm_environment_variable_read' => :'confirm_environment_variable_read',
-        :'preflight_fingerprint' => :'preflight_fingerprint'
+        :'preflight_fingerprint' => :'preflight_fingerprint',
+        :'branch' => :'branch',
+        :'root_directory' => :'root_directory',
+        :'app_root' => :'app_root',
+        :'deploy_migrations' => :'deploy_migrations',
+        :'variables' => :'variables'
       }
     end
 
@@ -79,7 +100,12 @@ module Volcano::Generated
         :'project_name' => :'String',
         :'target' => :'ProjectImportTarget',
         :'confirm_environment_variable_read' => :'Boolean',
-        :'preflight_fingerprint' => :'String'
+        :'preflight_fingerprint' => :'String',
+        :'branch' => :'String',
+        :'root_directory' => :'String',
+        :'app_root' => :'String',
+        :'deploy_migrations' => :'Boolean',
+        :'variables' => :'Array<ProjectImportVariable>'
       }
     end
 
@@ -131,14 +157,36 @@ module Volcano::Generated
 
       if attributes.key?(:'confirm_environment_variable_read')
         self.confirm_environment_variable_read = attributes[:'confirm_environment_variable_read']
-      else
-        self.confirm_environment_variable_read = nil
       end
 
       if attributes.key?(:'preflight_fingerprint')
         self.preflight_fingerprint = attributes[:'preflight_fingerprint']
       else
         self.preflight_fingerprint = nil
+      end
+
+      if attributes.key?(:'branch')
+        self.branch = attributes[:'branch']
+      end
+
+      if attributes.key?(:'root_directory')
+        self.root_directory = attributes[:'root_directory']
+      end
+
+      if attributes.key?(:'app_root')
+        self.app_root = attributes[:'app_root']
+      end
+
+      if attributes.key?(:'deploy_migrations')
+        self.deploy_migrations = attributes[:'deploy_migrations']
+      else
+        self.deploy_migrations = false
+      end
+
+      if attributes.key?(:'variables')
+        if (value = attributes[:'variables']).is_a?(Array)
+          self.variables = value
+        end
       end
     end
 
@@ -180,10 +228,6 @@ module Volcano::Generated
         invalid_properties.push('invalid value for "target", target cannot be nil.')
       end
 
-      if @confirm_environment_variable_read.nil?
-        invalid_properties.push('invalid value for "confirm_environment_variable_read", confirm_environment_variable_read cannot be nil.')
-      end
-
       if @preflight_fingerprint.nil?
         invalid_properties.push('invalid value for "preflight_fingerprint", preflight_fingerprint cannot be nil.')
       end
@@ -191,6 +235,26 @@ module Volcano::Generated
       pattern = Regexp.new(/^sha256:[0-9a-f]{64}$/)
       if @preflight_fingerprint !~ pattern
         invalid_properties.push("invalid value for \"preflight_fingerprint\", must conform to the pattern #{pattern}.")
+      end
+
+      if !@branch.nil? && @branch.to_s.length > 255
+        invalid_properties.push('invalid value for "branch", the character length must be smaller than or equal to 255.')
+      end
+
+      if !@branch.nil? && @branch.to_s.length < 1
+        invalid_properties.push('invalid value for "branch", the character length must be greater than or equal to 1.')
+      end
+
+      if !@root_directory.nil? && @root_directory.to_s.length > 1024
+        invalid_properties.push('invalid value for "root_directory", the character length must be smaller than or equal to 1024.')
+      end
+
+      if !@app_root.nil? && @app_root.to_s.length > 1024
+        invalid_properties.push('invalid value for "app_root", the character length must be smaller than or equal to 1024.')
+      end
+
+      if !@variables.nil? && @variables.length > 500
+        invalid_properties.push('invalid value for "variables", number of items must be less than or equal to 500.')
       end
 
       invalid_properties
@@ -208,9 +272,13 @@ module Volcano::Generated
       return false if @project_name.to_s.length > 255
       return false if @project_name !~ Regexp.new(/^[A-Za-z0-9_-]+$/)
       return false if @target.nil?
-      return false if @confirm_environment_variable_read.nil?
       return false if @preflight_fingerprint.nil?
       return false if @preflight_fingerprint !~ Regexp.new(/^sha256:[0-9a-f]{64}$/)
+      return false if !@branch.nil? && @branch.to_s.length > 255
+      return false if !@branch.nil? && @branch.to_s.length < 1
+      return false if !@root_directory.nil? && @root_directory.to_s.length > 1024
+      return false if !@app_root.nil? && @app_root.to_s.length > 1024
+      return false if !@variables.nil? && @variables.length > 500
       true
     end
 
@@ -272,16 +340,6 @@ module Volcano::Generated
     end
 
     # Custom attribute writer method with validation
-    # @param [Object] confirm_environment_variable_read Value to be assigned
-    def confirm_environment_variable_read=(confirm_environment_variable_read)
-      if confirm_environment_variable_read.nil?
-        fail ArgumentError, 'confirm_environment_variable_read cannot be nil'
-      end
-
-      @confirm_environment_variable_read = confirm_environment_variable_read
-    end
-
-    # Custom attribute writer method with validation
     # @param [Object] preflight_fingerprint Value to be assigned
     def preflight_fingerprint=(preflight_fingerprint)
       if preflight_fingerprint.nil?
@@ -296,6 +354,66 @@ module Volcano::Generated
       @preflight_fingerprint = preflight_fingerprint
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] branch Value to be assigned
+    def branch=(branch)
+      if branch.nil?
+        fail ArgumentError, 'branch cannot be nil'
+      end
+
+      if branch.to_s.length > 255
+        fail ArgumentError, 'invalid value for "branch", the character length must be smaller than or equal to 255.'
+      end
+
+      if branch.to_s.length < 1
+        fail ArgumentError, 'invalid value for "branch", the character length must be greater than or equal to 1.'
+      end
+
+      @branch = branch
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] root_directory Value to be assigned
+    def root_directory=(root_directory)
+      if root_directory.nil?
+        fail ArgumentError, 'root_directory cannot be nil'
+      end
+
+      if root_directory.to_s.length > 1024
+        fail ArgumentError, 'invalid value for "root_directory", the character length must be smaller than or equal to 1024.'
+      end
+
+      @root_directory = root_directory
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] app_root Value to be assigned
+    def app_root=(app_root)
+      if app_root.nil?
+        fail ArgumentError, 'app_root cannot be nil'
+      end
+
+      if app_root.to_s.length > 1024
+        fail ArgumentError, 'invalid value for "app_root", the character length must be smaller than or equal to 1024.'
+      end
+
+      @app_root = app_root
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] variables Value to be assigned
+    def variables=(variables)
+      if variables.nil?
+        fail ArgumentError, 'variables cannot be nil'
+      end
+
+      if variables.length > 500
+        fail ArgumentError, 'invalid value for "variables", number of items must be less than or equal to 500.'
+      end
+
+      @variables = variables
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -306,7 +424,12 @@ module Volcano::Generated
           project_name == o.project_name &&
           target == o.target &&
           confirm_environment_variable_read == o.confirm_environment_variable_read &&
-          preflight_fingerprint == o.preflight_fingerprint
+          preflight_fingerprint == o.preflight_fingerprint &&
+          branch == o.branch &&
+          root_directory == o.root_directory &&
+          app_root == o.app_root &&
+          deploy_migrations == o.deploy_migrations &&
+          variables == o.variables
     end
 
     # @see the `==` method
@@ -318,7 +441,7 @@ module Volcano::Generated
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [connection_id, source_id, project_name, target, confirm_environment_variable_read, preflight_fingerprint].hash
+      [connection_id, source_id, project_name, target, confirm_environment_variable_read, preflight_fingerprint, branch, root_directory, app_root, deploy_migrations, variables].hash
     end
 
     # Builds the object from hash

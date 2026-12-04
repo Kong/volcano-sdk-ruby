@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -20,9 +20,10 @@ module Volcano::Generated
     ProjectImportResourceFrontend = "frontend".freeze
     ProjectImportResourceVariable = "variable".freeze
     ProjectImportResourceDomain = "domain".freeze
+    ProjectImportResourceFunction = "function".freeze
 
     def self.all_vars
-      @all_vars ||= [ProjectImportResourceProject, ProjectImportResourceGitRepository, ProjectImportResourceFrontend, ProjectImportResourceVariable, ProjectImportResourceDomain].freeze
+      @all_vars ||= [ProjectImportResourceProject, ProjectImportResourceGitRepository, ProjectImportResourceFrontend, ProjectImportResourceVariable, ProjectImportResourceDomain, ProjectImportResourceFunction].freeze
     end
 
     # Builds the enum from string

@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -23,8 +23,17 @@ module Volcano::Generated
 
     attr_accessor :target
 
-    # Set to true only after the user confirms an immediately preceding disclosure that the Vercel Integration grant permits reads and writes, while this preflight reads production variable values only. When false or omitted, preflight reads variable metadata only and reports readable values as manual input.
+    # Set to true only after the user confirms an immediately preceding disclosure that the Vercel Integration grant permits reads and writes, while this preflight reads production variable values only. When false or omitted, preflight reads variable metadata only and reports readable values as manual input. `github` reads no variable values and ignores it.
     attr_accessor :confirm_environment_variable_read
+
+    # `github` only. The branch to deploy, which becomes the project's production branch. Omit it to use the repository's default branch.
+    attr_accessor :branch
+
+    # `github` only. The repository directory, relative to its root, that holds the project, as in a monorepo. Omit it or send an empty string for the repository root. It becomes the project's root directory. A deployment receives only this directory.
+    attr_accessor :root_directory
+
+    # `github` only. The directory of the Next.js app, relative to `root_directory`, when the root directory holds a workspace that installs the app, as in a pnpm, npm or Yarn monorepo. Omit it or send an empty string for the app at the root directory. It becomes the project's frontend app root. A repository whose `.volcano/source-layout.json` names its frontends takes none, and sending one is refused with `import_source_invalid`.
+    attr_accessor :app_root
 
     class EnumAttributeValidator
       attr_reader :datatype
@@ -55,7 +64,10 @@ module Volcano::Generated
         :'source_id' => :'source_id',
         :'project_name' => :'project_name',
         :'target' => :'target',
-        :'confirm_environment_variable_read' => :'confirm_environment_variable_read'
+        :'confirm_environment_variable_read' => :'confirm_environment_variable_read',
+        :'branch' => :'branch',
+        :'root_directory' => :'root_directory',
+        :'app_root' => :'app_root'
       }
     end
 
@@ -76,7 +88,10 @@ module Volcano::Generated
         :'source_id' => :'String',
         :'project_name' => :'String',
         :'target' => :'ProjectImportTarget',
-        :'confirm_environment_variable_read' => :'Boolean'
+        :'confirm_environment_variable_read' => :'Boolean',
+        :'branch' => :'String',
+        :'root_directory' => :'String',
+        :'app_root' => :'String'
       }
     end
 
@@ -131,6 +146,18 @@ module Volcano::Generated
       else
         self.confirm_environment_variable_read = false
       end
+
+      if attributes.key?(:'branch')
+        self.branch = attributes[:'branch']
+      end
+
+      if attributes.key?(:'root_directory')
+        self.root_directory = attributes[:'root_directory']
+      end
+
+      if attributes.key?(:'app_root')
+        self.app_root = attributes[:'app_root']
+      end
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -167,6 +194,22 @@ module Volcano::Generated
         invalid_properties.push('invalid value for "target", target cannot be nil.')
       end
 
+      if !@branch.nil? && @branch.to_s.length > 255
+        invalid_properties.push('invalid value for "branch", the character length must be smaller than or equal to 255.')
+      end
+
+      if !@branch.nil? && @branch.to_s.length < 1
+        invalid_properties.push('invalid value for "branch", the character length must be greater than or equal to 1.')
+      end
+
+      if !@root_directory.nil? && @root_directory.to_s.length > 1024
+        invalid_properties.push('invalid value for "root_directory", the character length must be smaller than or equal to 1024.')
+      end
+
+      if !@app_root.nil? && @app_root.to_s.length > 1024
+        invalid_properties.push('invalid value for "app_root", the character length must be smaller than or equal to 1024.')
+      end
+
       invalid_properties
     end
 
@@ -181,6 +224,10 @@ module Volcano::Generated
       return false if @project_name.to_s.length > 255
       return false if @project_name !~ Regexp.new(/^[A-Za-z0-9_-]+$/)
       return false if @target.nil?
+      return false if !@branch.nil? && @branch.to_s.length > 255
+      return false if !@branch.nil? && @branch.to_s.length < 1
+      return false if !@root_directory.nil? && @root_directory.to_s.length > 1024
+      return false if !@app_root.nil? && @app_root.to_s.length > 1024
       true
     end
 
@@ -237,6 +284,52 @@ module Volcano::Generated
       @target = target
     end
 
+    # Custom attribute writer method with validation
+    # @param [Object] branch Value to be assigned
+    def branch=(branch)
+      if branch.nil?
+        fail ArgumentError, 'branch cannot be nil'
+      end
+
+      if branch.to_s.length > 255
+        fail ArgumentError, 'invalid value for "branch", the character length must be smaller than or equal to 255.'
+      end
+
+      if branch.to_s.length < 1
+        fail ArgumentError, 'invalid value for "branch", the character length must be greater than or equal to 1.'
+      end
+
+      @branch = branch
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] root_directory Value to be assigned
+    def root_directory=(root_directory)
+      if root_directory.nil?
+        fail ArgumentError, 'root_directory cannot be nil'
+      end
+
+      if root_directory.to_s.length > 1024
+        fail ArgumentError, 'invalid value for "root_directory", the character length must be smaller than or equal to 1024.'
+      end
+
+      @root_directory = root_directory
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] app_root Value to be assigned
+    def app_root=(app_root)
+      if app_root.nil?
+        fail ArgumentError, 'app_root cannot be nil'
+      end
+
+      if app_root.to_s.length > 1024
+        fail ArgumentError, 'invalid value for "app_root", the character length must be smaller than or equal to 1024.'
+      end
+
+      @app_root = app_root
+    end
+
     # Checks equality by comparing each attribute.
     # @param [Object] Object to be compared
     def ==(o)
@@ -246,7 +339,10 @@ module Volcano::Generated
           source_id == o.source_id &&
           project_name == o.project_name &&
           target == o.target &&
-          confirm_environment_variable_read == o.confirm_environment_variable_read
+          confirm_environment_variable_read == o.confirm_environment_variable_read &&
+          branch == o.branch &&
+          root_directory == o.root_directory &&
+          app_root == o.app_root
     end
 
     # @see the `==` method
@@ -258,7 +354,7 @@ module Volcano::Generated
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [connection_id, source_id, project_name, target, confirm_environment_variable_read].hash
+      [connection_id, source_id, project_name, target, confirm_environment_variable_read, branch, root_directory, app_root].hash
     end
 
     # Builds the object from hash

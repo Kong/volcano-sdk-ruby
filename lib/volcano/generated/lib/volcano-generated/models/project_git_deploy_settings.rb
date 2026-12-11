@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module Volcano::Generated
-  # A project's GitHub auto-deploy settings: what a push to the connected repo's production branch deploys. All settings are default-off.
+  # A project's GitHub auto-deploy settings: what a push to the connected repo's production branch deploys. Every setting but skip_unchanged is default-off.
   class ProjectGitDeploySettings < ApiModelBase
     # Whether a production-branch push triggers a deployment.
     attr_accessor :auto_deploy_enabled
@@ -28,6 +28,13 @@ module Volcano::Generated
     # App root (subdirectory) the frontend builds from. Omitted for the repo root.
     attr_accessor :frontend_app_root
 
+    # Whether a push applies the commit's pending migrations, the SQL files under volcano/migrations (or, when it holds none, the `<timestamp>_<name>.sql` files directly under supabase/migrations), before it deploys anything. Each database gets a migration run with source `git_deploy`; when one fails, nothing from the push deploys and the live version keeps serving. A push starts a migration run only while the project owner's account is `active`; otherwise it starts none, deploys nothing, and fails with code `owner_not_active`. A run an earlier attempt of the push started before the account changed keeps its outcome, but the push still deploys none of its code and fails with `owner_not_active`; its message says the schema changes stay. Nothing retries that push; push again once the account is `active`, and that push skips the migrations already applied. Reads back as saved even where the `databases.migrations` capability is unavailable; there, a push whose commit has migrations deploys nothing.
+    attr_accessor :apply_migrations
+
+    # Whether a push leaves a function or frontend on its current deployment when it would deploy the same code the same way. A function is left alone when its live deployment succeeded, was built from a byte-identical source archive by the same build, and has the same runtime, handler, kind, variable scope, memory and regions. A change to shared code under a `_`-prefixed path redeploys every function. A frontend is left alone when its live deployment compiled the same files (the frontend's whole workspace, including `volcano/` for a frontend at the project root) with the same app root, framework, build, build variable values, sizing and regions. Either is deployed again when it was deployed some other way since the last push or a promoted preview serves it, and a function is deployed again after any variable change since its deployment. The push records a skipped resource as unchanged and counts it as succeeded. On by default. Takes effect only where the `git_deploy.skip_unchanged` capability is available; elsewhere every push deploys every function and frontend as if this were off.
+    attr_accessor :skip_unchanged
+
+    # When the settings were last saved, or last changed by connecting a repository. Other changes to the project leave it alone. Settings a connection turned on before Volcano began tracking this report the project's last change before then; settings never saved or changed report when the project was created.
     attr_accessor :updated_at
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -37,6 +44,8 @@ module Volcano::Generated
         :'deploy_functions' => :'deploy_functions',
         :'frontend_name' => :'frontend_name',
         :'frontend_app_root' => :'frontend_app_root',
+        :'apply_migrations' => :'apply_migrations',
+        :'skip_unchanged' => :'skip_unchanged',
         :'updated_at' => :'updated_at'
       }
     end
@@ -58,6 +67,8 @@ module Volcano::Generated
         :'deploy_functions' => :'Boolean',
         :'frontend_name' => :'String',
         :'frontend_app_root' => :'String',
+        :'apply_migrations' => :'Boolean',
+        :'skip_unchanged' => :'Boolean',
         :'updated_at' => :'Time'
       }
     end
@@ -104,6 +115,18 @@ module Volcano::Generated
         self.frontend_app_root = attributes[:'frontend_app_root']
       end
 
+      if attributes.key?(:'apply_migrations')
+        self.apply_migrations = attributes[:'apply_migrations']
+      else
+        self.apply_migrations = nil
+      end
+
+      if attributes.key?(:'skip_unchanged')
+        self.skip_unchanged = attributes[:'skip_unchanged']
+      else
+        self.skip_unchanged = nil
+      end
+
       if attributes.key?(:'updated_at')
         self.updated_at = attributes[:'updated_at']
       else
@@ -124,6 +147,14 @@ module Volcano::Generated
         invalid_properties.push('invalid value for "deploy_functions", deploy_functions cannot be nil.')
       end
 
+      if @apply_migrations.nil?
+        invalid_properties.push('invalid value for "apply_migrations", apply_migrations cannot be nil.')
+      end
+
+      if @skip_unchanged.nil?
+        invalid_properties.push('invalid value for "skip_unchanged", skip_unchanged cannot be nil.')
+      end
+
       if @updated_at.nil?
         invalid_properties.push('invalid value for "updated_at", updated_at cannot be nil.')
       end
@@ -137,6 +168,8 @@ module Volcano::Generated
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if @auto_deploy_enabled.nil?
       return false if @deploy_functions.nil?
+      return false if @apply_migrations.nil?
+      return false if @skip_unchanged.nil?
       return false if @updated_at.nil?
       true
     end
@@ -162,6 +195,26 @@ module Volcano::Generated
     end
 
     # Custom attribute writer method with validation
+    # @param [Object] apply_migrations Value to be assigned
+    def apply_migrations=(apply_migrations)
+      if apply_migrations.nil?
+        fail ArgumentError, 'apply_migrations cannot be nil'
+      end
+
+      @apply_migrations = apply_migrations
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] skip_unchanged Value to be assigned
+    def skip_unchanged=(skip_unchanged)
+      if skip_unchanged.nil?
+        fail ArgumentError, 'skip_unchanged cannot be nil'
+      end
+
+      @skip_unchanged = skip_unchanged
+    end
+
+    # Custom attribute writer method with validation
     # @param [Object] updated_at Value to be assigned
     def updated_at=(updated_at)
       if updated_at.nil?
@@ -180,6 +233,8 @@ module Volcano::Generated
           deploy_functions == o.deploy_functions &&
           frontend_name == o.frontend_name &&
           frontend_app_root == o.frontend_app_root &&
+          apply_migrations == o.apply_migrations &&
+          skip_unchanged == o.skip_unchanged &&
           updated_at == o.updated_at
     end
 
@@ -192,7 +247,7 @@ module Volcano::Generated
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [auto_deploy_enabled, deploy_functions, frontend_name, frontend_app_root, updated_at].hash
+      [auto_deploy_enabled, deploy_functions, frontend_name, frontend_app_root, apply_migrations, skip_unchanged, updated_at].hash
     end
 
     # Builds the object from hash

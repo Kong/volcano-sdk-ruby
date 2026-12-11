@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -151,7 +151,7 @@ module Volcano::Generated
         invalid_properties.push('invalid value for "code", code cannot be nil.')
       end
 
-      pattern = Regexp.new(/^(vercel|volcano|import)\.[a-z0-9_]+$/)
+      pattern = Regexp.new(/^(vercel|github|volcano|import)\.[a-z0-9_]+$/)
       if @code !~ pattern
         invalid_properties.push("invalid value for \"code\", must conform to the pattern #{pattern}.")
       end
@@ -184,7 +184,7 @@ module Volcano::Generated
     def valid?
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if @code.nil?
-      return false if @code !~ Regexp.new(/^(vercel|volcano|import)\.[a-z0-9_]+$/)
+      return false if @code !~ Regexp.new(/^(vercel|github|volcano|import)\.[a-z0-9_]+$/)
       return false if @resource.nil?
       return false if @disposition.nil?
       return false if @impact.nil?
@@ -200,7 +200,7 @@ module Volcano::Generated
         fail ArgumentError, 'code cannot be nil'
       end
 
-      pattern = Regexp.new(/^(vercel|volcano|import)\.[a-z0-9_]+$/)
+      pattern = Regexp.new(/^(vercel|github|volcano|import)\.[a-z0-9_]+$/)
       if code !~ pattern
         fail ArgumentError, "invalid value for \"code\", must conform to the pattern #{pattern}."
       end

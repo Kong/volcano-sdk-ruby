@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -31,6 +31,14 @@ module Volcano::Generated
 
     # Platform user that triggered a request-initiated deployment; absent for git and system deployments.
     attr_accessor :initiated_by
+
+    attr_accessor :commit
+
+    # The Git deployment run that made this deployment. Absent for a deployment no Git deployment run made.
+    attr_accessor :git_deployment_run_id
+
+    # The deployment whose build this deployment published instead of compiling its own source. Absent when the deployment compiled.
+    attr_accessor :source_deployment_id
 
     attr_accessor :site_url
 
@@ -83,6 +91,9 @@ module Volcano::Generated
         :'status' => :'status',
         :'deploy_source' => :'deploy_source',
         :'initiated_by' => :'initiated_by',
+        :'commit' => :'commit',
+        :'git_deployment_run_id' => :'git_deployment_run_id',
+        :'source_deployment_id' => :'source_deployment_id',
         :'site_url' => :'site_url',
         :'build_duration_seconds' => :'build_duration_seconds',
         :'build_count' => :'build_count',
@@ -114,6 +125,9 @@ module Volcano::Generated
         :'status' => :'String',
         :'deploy_source' => :'String',
         :'initiated_by' => :'String',
+        :'commit' => :'DeploymentCommit',
+        :'git_deployment_run_id' => :'String',
+        :'source_deployment_id' => :'String',
         :'site_url' => :'String',
         :'build_duration_seconds' => :'Integer',
         :'build_count' => :'Integer',
@@ -185,6 +199,18 @@ module Volcano::Generated
 
       if attributes.key?(:'initiated_by')
         self.initiated_by = attributes[:'initiated_by']
+      end
+
+      if attributes.key?(:'commit')
+        self.commit = attributes[:'commit']
+      end
+
+      if attributes.key?(:'git_deployment_run_id')
+        self.git_deployment_run_id = attributes[:'git_deployment_run_id']
+      end
+
+      if attributes.key?(:'source_deployment_id')
+        self.source_deployment_id = attributes[:'source_deployment_id']
       end
 
       if attributes.key?(:'site_url')
@@ -377,6 +403,9 @@ module Volcano::Generated
           status == o.status &&
           deploy_source == o.deploy_source &&
           initiated_by == o.initiated_by &&
+          commit == o.commit &&
+          git_deployment_run_id == o.git_deployment_run_id &&
+          source_deployment_id == o.source_deployment_id &&
           site_url == o.site_url &&
           build_duration_seconds == o.build_duration_seconds &&
           build_count == o.build_count &&
@@ -396,7 +425,7 @@ module Volcano::Generated
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, frontend_id, project_id, operation, status, deploy_source, initiated_by, site_url, build_duration_seconds, build_count, build_duration_recorded_at, progress, error_message, created_at, updated_at].hash
+      [id, frontend_id, project_id, operation, status, deploy_source, initiated_by, commit, git_deployment_run_id, source_deployment_id, site_url, build_duration_seconds, build_count, build_duration_recorded_at, progress, error_message, created_at, updated_at].hash
     end
 
     # Builds the object from hash

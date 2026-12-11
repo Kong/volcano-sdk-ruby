@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -19,6 +19,9 @@ module Volcano::Generated
 
     attr_accessor :status
 
+    # Platform failure code recorded for this deployment.
+    attr_accessor :error_code
+
     attr_accessor :created_at
 
     attr_accessor :updated_at
@@ -28,6 +31,7 @@ module Volcano::Generated
       {
         :'id' => :'id',
         :'status' => :'status',
+        :'error_code' => :'error_code',
         :'created_at' => :'created_at',
         :'updated_at' => :'updated_at'
       }
@@ -48,6 +52,7 @@ module Volcano::Generated
       {
         :'id' => :'String',
         :'status' => :'String',
+        :'error_code' => :'String',
         :'created_at' => :'Time',
         :'updated_at' => :'Time'
       }
@@ -87,6 +92,10 @@ module Volcano::Generated
         self.status = nil
       end
 
+      if attributes.key?(:'error_code')
+        self.error_code = attributes[:'error_code']
+      end
+
       if attributes.key?(:'created_at')
         self.created_at = attributes[:'created_at']
       else
@@ -113,6 +122,15 @@ module Volcano::Generated
         invalid_properties.push('invalid value for "status", status cannot be nil.')
       end
 
+      if !@error_code.nil? && @error_code.to_s.length > 64
+        invalid_properties.push('invalid value for "error_code", the character length must be smaller than or equal to 64.')
+      end
+
+      pattern = Regexp.new(/^[a-z][a-z0-9_]*$/)
+      if !@error_code.nil? && @error_code !~ pattern
+        invalid_properties.push("invalid value for \"error_code\", must conform to the pattern #{pattern}.")
+      end
+
       if @created_at.nil?
         invalid_properties.push('invalid value for "created_at", created_at cannot be nil.')
       end
@@ -130,6 +148,8 @@ module Volcano::Generated
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if @id.nil?
       return false if @status.nil?
+      return false if !@error_code.nil? && @error_code.to_s.length > 64
+      return false if !@error_code.nil? && @error_code !~ Regexp.new(/^[a-z][a-z0-9_]*$/)
       return false if @created_at.nil?
       return false if @updated_at.nil?
       true
@@ -153,6 +173,25 @@ module Volcano::Generated
       end
 
       @status = status
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] error_code Value to be assigned
+    def error_code=(error_code)
+      if error_code.nil?
+        fail ArgumentError, 'error_code cannot be nil'
+      end
+
+      if error_code.to_s.length > 64
+        fail ArgumentError, 'invalid value for "error_code", the character length must be smaller than or equal to 64.'
+      end
+
+      pattern = Regexp.new(/^[a-z][a-z0-9_]*$/)
+      if error_code !~ pattern
+        fail ArgumentError, "invalid value for \"error_code\", must conform to the pattern #{pattern}."
+      end
+
+      @error_code = error_code
     end
 
     # Custom attribute writer method with validation
@@ -182,6 +221,7 @@ module Volcano::Generated
       self.class == o.class &&
           id == o.id &&
           status == o.status &&
+          error_code == o.error_code &&
           created_at == o.created_at &&
           updated_at == o.updated_at
     end
@@ -195,7 +235,7 @@ module Volcano::Generated
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, status, created_at, updated_at].hash
+      [id, status, error_code, created_at, updated_at].hash
     end
 
     # Builds the object from hash

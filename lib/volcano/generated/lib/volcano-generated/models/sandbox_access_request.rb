@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -17,12 +17,16 @@ module Volcano::Generated
   class SandboxAccessRequest < ApiModelBase
     attr_accessor :port
 
+    # Exact dashboard origin required for a Builder viewport grant. Supplying it for an ordinary sandbox port returns 400.
+    attr_accessor :parent_origin
+
     attr_accessor :expires_in_seconds
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
         :'port' => :'port',
+        :'parent_origin' => :'parent_origin',
         :'expires_in_seconds' => :'expires_in_seconds'
       }
     end
@@ -41,6 +45,7 @@ module Volcano::Generated
     def self.openapi_types
       {
         :'port' => :'Integer',
+        :'parent_origin' => :'String',
         :'expires_in_seconds' => :'Integer'
       }
     end
@@ -73,6 +78,10 @@ module Volcano::Generated
         self.port = nil
       end
 
+      if attributes.key?(:'parent_origin')
+        self.parent_origin = attributes[:'parent_origin']
+      end
+
       if attributes.key?(:'expires_in_seconds')
         self.expires_in_seconds = attributes[:'expires_in_seconds']
       else
@@ -97,6 +106,10 @@ module Volcano::Generated
         invalid_properties.push('invalid value for "port", must be greater than or equal to 1.')
       end
 
+      if !@parent_origin.nil? && @parent_origin.to_s.length > 255
+        invalid_properties.push('invalid value for "parent_origin", the character length must be smaller than or equal to 255.')
+      end
+
       if !@expires_in_seconds.nil? && @expires_in_seconds > 300
         invalid_properties.push('invalid value for "expires_in_seconds", must be smaller than or equal to 300.')
       end
@@ -115,6 +128,7 @@ module Volcano::Generated
       return false if @port.nil?
       return false if @port > 65532
       return false if @port < 1
+      return false if !@parent_origin.nil? && @parent_origin.to_s.length > 255
       return false if !@expires_in_seconds.nil? && @expires_in_seconds > 300
       return false if !@expires_in_seconds.nil? && @expires_in_seconds < 1
       true
@@ -136,6 +150,20 @@ module Volcano::Generated
       end
 
       @port = port
+    end
+
+    # Custom attribute writer method with validation
+    # @param [Object] parent_origin Value to be assigned
+    def parent_origin=(parent_origin)
+      if parent_origin.nil?
+        fail ArgumentError, 'parent_origin cannot be nil'
+      end
+
+      if parent_origin.to_s.length > 255
+        fail ArgumentError, 'invalid value for "parent_origin", the character length must be smaller than or equal to 255.'
+      end
+
+      @parent_origin = parent_origin
     end
 
     # Custom attribute writer method with validation
@@ -162,6 +190,7 @@ module Volcano::Generated
       return true if self.equal?(o)
       self.class == o.class &&
           port == o.port &&
+          parent_origin == o.parent_origin &&
           expires_in_seconds == o.expires_in_seconds
     end
 
@@ -174,7 +203,7 @@ module Volcano::Generated
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [port, expires_in_seconds].hash
+      [port, parent_origin, expires_in_seconds].hash
     end
 
     # Builds the object from hash

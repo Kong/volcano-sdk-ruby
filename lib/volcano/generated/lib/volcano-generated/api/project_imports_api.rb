@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -291,9 +291,9 @@ module Volcano::Generated
     end
 
     # List project sources available from a provider connection
-    # Lists provider projects without changing provider or Volcano resources.
+    # Lists provider projects without changing provider or Volcano resources. For `github`, lists every repository the GitHub connection reaches through each of its Volcano GitHub App installations, with its default branch and whether it is empty.
     # @param provider [ImportProvider] 
-    # @param connection_id [String] Owned provider connection used for discovery.
+    # @param connection_id [String] Owned provider connection used for discovery. For &#x60;github&#x60;, the caller&#39;s GitHub connection ID from &#x60;GET /user/git/connections&#x60;.
     # @param [Hash] opts the optional parameters
     # @return [ImportSourcesResponse]
     def list_import_sources(provider, connection_id, opts = {})
@@ -302,9 +302,9 @@ module Volcano::Generated
     end
 
     # List project sources available from a provider connection
-    # Lists provider projects without changing provider or Volcano resources.
+    # Lists provider projects without changing provider or Volcano resources. For &#x60;github&#x60;, lists every repository the GitHub connection reaches through each of its Volcano GitHub App installations, with its default branch and whether it is empty.
     # @param provider [ImportProvider] 
-    # @param connection_id [String] Owned provider connection used for discovery.
+    # @param connection_id [String] Owned provider connection used for discovery. For &#x60;github&#x60;, the caller&#39;s GitHub connection ID from &#x60;GET /user/git/connections&#x60;.
     # @param [Hash] opts the optional parameters
     # @return [Array<(ImportSourcesResponse, Integer, Hash)>] ImportSourcesResponse data, response status code and response headers
     def list_import_sources_with_http_info(provider, connection_id, opts = {})
@@ -361,7 +361,7 @@ module Volcano::Generated
     end
 
     # Check whether a provider project is ready to import
-    # Produces a deterministic read-only readiness report for a proposed new Volcano project.
+    # Produces a deterministic read-only readiness report for a proposed new Volcano project. For `github`, resolves the branch head, prepares that commit under `root_directory` the way a deployment does, and returns what it holds in `source_scan`, with `candidates` below the root directory that a preflight with other settings would deploy. Unsupported items are reported and left out, including a frontend `.volcano/source-layout.json` names that Volcano cannot build: the import deploys everything else. The report is `blocked` when nothing can be deployed, or when an unsupported item would still fail the first deployment: a function under `volcano/functions` that holds TypeScript with no entry the build compiles.
     # @param provider [ImportProvider] 
     # @param project_import_preflight_request [ProjectImportPreflightRequest] 
     # @param [Hash] opts the optional parameters
@@ -372,7 +372,7 @@ module Volcano::Generated
     end
 
     # Check whether a provider project is ready to import
-    # Produces a deterministic read-only readiness report for a proposed new Volcano project.
+    # Produces a deterministic read-only readiness report for a proposed new Volcano project. For &#x60;github&#x60;, resolves the branch head, prepares that commit under &#x60;root_directory&#x60; the way a deployment does, and returns what it holds in &#x60;source_scan&#x60;, with &#x60;candidates&#x60; below the root directory that a preflight with other settings would deploy. Unsupported items are reported and left out, including a frontend &#x60;.volcano/source-layout.json&#x60; names that Volcano cannot build: the import deploys everything else. The report is &#x60;blocked&#x60; when nothing can be deployed, or when an unsupported item would still fail the first deployment: a function under &#x60;volcano/functions&#x60; that holds TypeScript with no entry the build compiles.
     # @param provider [ImportProvider] 
     # @param project_import_preflight_request [ProjectImportPreflightRequest] 
     # @param [Hash] opts the optional parameters
@@ -438,8 +438,8 @@ module Volcano::Generated
     # Starts a first-party dashboard user's provider connection flow. The response sets a short-lived HttpOnly browser-binding cookie for the public provider callback. 
     # @param [Hash] opts the optional parameters
     # @option opts [ImportProvider] :provider Import provider to connect. Defaults to Vercel. (default to 'vercel')
-    # @option opts [String] :redirect Validated application URL used after the provider callback.
-    # @option opts [String] :callback_url Same-origin browser callback used to relay provider parameters before completing the connection.
+    # @option opts [String] :redirect Application URL used after the provider callback. It must be on the Volcano dashboard&#39;s origin, or &#x60;http&#x60; to &#x60;127.0.0.1&#x60; or &#x60;[::1]&#x60; with a port.
+    # @option opts [String] :callback_url Same-origin browser callback used to relay provider parameters before completing the connection. It must be on the Volcano dashboard&#39;s origin, or &#x60;http&#x60; to &#x60;127.0.0.1&#x60; or &#x60;[::1]&#x60; with a port.
     # @return [ImportConnectStartResponse]
     def start_import_connect(opts = {})
       data, _status_code, _headers = start_import_connect_with_http_info(opts)
@@ -450,8 +450,8 @@ module Volcano::Generated
     # Starts a first-party dashboard user&#39;s provider connection flow. The response sets a short-lived HttpOnly browser-binding cookie for the public provider callback. 
     # @param [Hash] opts the optional parameters
     # @option opts [ImportProvider] :provider Import provider to connect. Defaults to Vercel. (default to 'vercel')
-    # @option opts [String] :redirect Validated application URL used after the provider callback.
-    # @option opts [String] :callback_url Same-origin browser callback used to relay provider parameters before completing the connection.
+    # @option opts [String] :redirect Application URL used after the provider callback. It must be on the Volcano dashboard&#39;s origin, or &#x60;http&#x60; to &#x60;127.0.0.1&#x60; or &#x60;[::1]&#x60; with a port.
+    # @option opts [String] :callback_url Same-origin browser callback used to relay provider parameters before completing the connection. It must be on the Volcano dashboard&#39;s origin, or &#x60;http&#x60; to &#x60;127.0.0.1&#x60; or &#x60;[::1]&#x60; with a port.
     # @return [Array<(ImportConnectStartResponse, Integer, Hash)>] ImportConnectStartResponse data, response status code and response headers
     def start_import_connect_with_http_info(opts = {})
       if @api_client.config.debugging
@@ -510,8 +510,8 @@ module Volcano::Generated
       return data, status_code, headers
     end
 
-    # Start a Vercel project import
-    # Creates a Volcano project from an importable production preflight report. Retrying the same request with the same Idempotency-Key returns the existing run.
+    # Start a project import
+    # Creates a Volcano project from an importable production preflight report and queues its first deployment. Retrying the same request with the same Idempotency-Key returns the existing run. For `github`, the project is connected to the repository and branch, deploys functions and every supported frontend, stores the request's variables, and is refused with `import_source_not_importable` when nothing can be deployed. A push to the branch after preflight makes the request stale.
     # @param provider [ImportProvider] 
     # @param idempotency_key [String] 
     # @param project_import_start_request [ProjectImportStartRequest] 
@@ -522,8 +522,8 @@ module Volcano::Generated
       data
     end
 
-    # Start a Vercel project import
-    # Creates a Volcano project from an importable production preflight report. Retrying the same request with the same Idempotency-Key returns the existing run.
+    # Start a project import
+    # Creates a Volcano project from an importable production preflight report and queues its first deployment. Retrying the same request with the same Idempotency-Key returns the existing run. For &#x60;github&#x60;, the project is connected to the repository and branch, deploys functions and every supported frontend, stores the request&#39;s variables, and is refused with &#x60;import_source_not_importable&#x60; when nothing can be deployed. A push to the branch after preflight makes the request stale.
     # @param provider [ImportProvider] 
     # @param idempotency_key [String] 
     # @param project_import_start_request [ProjectImportStartRequest] 

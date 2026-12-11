@@ -65,7 +65,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1
+      - uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1
         with:
           bundler-cache: true
       - run: gem build volcano-sdk.gemspec
@@ -154,7 +154,7 @@ jobs:
           github-token: ${{ github.token }}
           merge-multiple: true
           path: package
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1
+      - uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1
         with:
           bundler-cache: false
       - name: Verify and record the package
@@ -214,9 +214,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: ${{ github.event_name == 'release' && 'release-package' || 'publish-package' }}
-      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1
+      - uses: ruby/setup-ruby@dded702b094698505298fa97dd589e6cd7f0db38 # v1
         with:
-          ruby-version: '3.4.10'
+          ruby-version: '3.4.13'
           bundler-cache: false
       - run: sha256sum --check SHA256SUMS
       - uses: rubygems/configure-rubygems-credentials@f5a32efa94076b80b28556b2d3b04cb3707b6df1

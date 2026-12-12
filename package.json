@@ -6,7 +6,7 @@
     "check:openapi": "bin/check-openapi"
   },
   "devDependencies": {
-    "@openapitools/openapi-generator-cli": "2.42.2"
+    "@openapitools/openapi-generator-cli": "2.44.0"
   },
   "overrides": {
     "proxy-agent": "8.0.3"

@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -29,9 +29,12 @@ module Volcano::Generated
 
     attr_accessor :status
 
+    # Set when `status` is `failed`: `import.deployment_skipped` when the import's deployment was skipped, otherwise the error code of the Git deployment run the import started (see `GitDeploymentRunError.code`), such as `migration_failed`, `migration_invalid_layout`, `migration_timeout`, `source_invalid`, `deploy_refused`, `child_deploy_failed`, `child_deploy_not_started`, or `deploy_failed`. Treat a code you do not know as a failure.
     attr_accessor :error_code
 
     attr_accessor :error_message
+
+    attr_accessor :migration_failure
 
     attr_accessor :created_at
 
@@ -71,6 +74,7 @@ module Volcano::Generated
         :'status' => :'status',
         :'error_code' => :'error_code',
         :'error_message' => :'error_message',
+        :'migration_failure' => :'migration_failure',
         :'created_at' => :'created_at',
         :'updated_at' => :'updated_at'
       }
@@ -98,6 +102,7 @@ module Volcano::Generated
         :'status' => :'ProjectImportRunStatus',
         :'error_code' => :'String',
         :'error_message' => :'String',
+        :'migration_failure' => :'GitDeploymentMigrationFailure',
         :'created_at' => :'Time',
         :'updated_at' => :'Time'
       }
@@ -173,6 +178,10 @@ module Volcano::Generated
 
       if attributes.key?(:'error_message')
         self.error_message = attributes[:'error_message']
+      end
+
+      if attributes.key?(:'migration_failure')
+        self.migration_failure = attributes[:'migration_failure']
       end
 
       if attributes.key?(:'created_at')
@@ -352,6 +361,7 @@ module Volcano::Generated
           status == o.status &&
           error_code == o.error_code &&
           error_message == o.error_message &&
+          migration_failure == o.migration_failure &&
           created_at == o.created_at &&
           updated_at == o.updated_at
     end
@@ -365,7 +375,7 @@ module Volcano::Generated
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, provider, source_id, destination_project_name, resource, deployment, status, error_code, error_message, created_at, updated_at].hash
+      [id, provider, source_id, destination_project_name, resource, deployment, status, error_code, error_message, migration_failure, created_at, updated_at].hash
     end
 
     # Builds the object from hash

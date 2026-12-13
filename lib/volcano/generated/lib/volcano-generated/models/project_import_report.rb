@@ -1,7 +1,7 @@
 =begin
 #Volcano API
 
-#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal and Builder operations.
+#Public API for Volcano clients, SDKs, and CLI tooling (Port 8000).  This specification intentionally excludes first-party/internal APIs. See api/openapi-internal.yaml for non-public internal operations.
 
 The version of the OpenAPI document: 3.0.0
 Contact: support@volcano.dev
@@ -15,6 +15,8 @@ require 'time'
 
 module Volcano::Generated
   class ProjectImportReport < ApiModelBase
+    attr_accessor :source_scan
+
     attr_accessor :schema_version
 
     attr_accessor :provider
@@ -64,6 +66,7 @@ module Volcano::Generated
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
+        :'source_scan' => :'source_scan',
         :'schema_version' => :'schema_version',
         :'provider' => :'provider',
         :'source' => :'source',
@@ -92,6 +95,7 @@ module Volcano::Generated
     # Attribute type mapping.
     def self.openapi_types
       {
+        :'source_scan' => :'ProjectImportSourceScan',
         :'schema_version' => :'String',
         :'provider' => :'ImportProvider',
         :'source' => :'ImportSource',
@@ -128,6 +132,10 @@ module Volcano::Generated
         end
         h[k.to_sym] = v
       }
+
+      if attributes.key?(:'source_scan')
+        self.source_scan = attributes[:'source_scan']
+      end
 
       if attributes.key?(:'schema_version')
         self.schema_version = attributes[:'schema_version']
@@ -406,6 +414,7 @@ module Volcano::Generated
     def ==(o)
       return true if self.equal?(o)
       self.class == o.class &&
+          source_scan == o.source_scan &&
           schema_version == o.schema_version &&
           provider == o.provider &&
           source == o.source &&
@@ -429,7 +438,7 @@ module Volcano::Generated
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [schema_version, provider, source, destination, actions, findings, summary, readiness, source_fingerprint, capability_fingerprint, fingerprint, generated_at].hash
+      [source_scan, schema_version, provider, source, destination, actions, findings, summary, readiness, source_fingerprint, capability_fingerprint, fingerprint, generated_at].hash
     end
 
     # Builds the object from hash
